@@ -1,0 +1,6 @@
+ POST http://localhost:8080/api/urls
+ Content-Type: application/json
+
+ {
+   "originalUrl": "https://www.google.com"
+ }
