@@ -1,238 +1,312 @@
-# 🔗 URL Shortener API
+# 🔗 GoShort — Full-Stack URL Shortener
 
-A production-style URL Shortener REST API built with **Spring Boot 4**, **PostgreSQL**, **Docker**, and **Swagger**.
+GoShort is a full-stack URL shortening application built with **Spring Boot, React, PostgreSQL, and Docker**.
 
-The application allows users to shorten long URLs, create custom aliases, set expiration dates, track click analytics, and redirect using short links.
+Users can create short URLs through a web interface, define custom aliases and expiration times, redirect using generated short links, and view click analytics.
 
 ---
 
-# 🚀 Features
+## 🚀 Features
 
-- Create short URLs
-- Custom aliases
-- Automatic short code generation
-- URL expiration
-- Redirect to original URL
-- Click analytics
+- Shorten long URLs
+- Automatic 6-character short-code generation
+- Custom URL aliases
+- Optional link expiration
+- Friendly expired-link page
+- Redirect short URLs to original URLs
+- Click tracking and analytics
+- React-based user interface
 - Request validation
 - Global exception handling
 - PostgreSQL persistence
-- Docker & Docker Compose support
 - Swagger/OpenAPI documentation
-- Unit testing with JUnit & Mockito
-- Controller testing with MockMvc
+- Dockerized frontend, backend, and database
+- Automated testing with JUnit, Mockito, and MockMvc
+- GitHub Actions CI
 
 ---
 
-# 🛠 Tech Stack
+## 🛠 Tech Stack
 
 | Category | Technology |
-|-----------|------------|
-| Language | Java 21 |
-| Framework | Spring Boot 4 |
-| Database | PostgreSQL |
+|---|---|
+| Backend | Java 21, Spring Boot 4 |
+| Frontend | React |
+| Database | PostgreSQL 17 |
 | ORM | Spring Data JPA / Hibernate |
+| API Documentation | Swagger / OpenAPI |
 | Validation | Jakarta Validation |
-| API Docs | Swagger OpenAPI |
 | Build Tool | Maven |
 | Testing | JUnit 5, Mockito, MockMvc |
 | Containerization | Docker |
 | Orchestration | Docker Compose |
+| CI | GitHub Actions |
 
 ---
 
-# 📂 Project Structure
+## 🏗 Architecture
 
+```text
+                 User
+                   │
+                   ▼
+            React Frontend
+                   │
+                   ▼
+          Spring Boot REST API
+             │           │
+             │           └── Redirect Service
+             ▼
+        Service Layer
+             │
+             ▼
+       Spring Data JPA
+             │
+             ▼
+        PostgreSQL 17
 ```
-src
-├── controller
-├── service
-├── repository
-├── entity
-├── dto
-├── exception
-└── config
+
+Docker Compose runs the frontend, backend, and PostgreSQL database as separate containers.
+
+---
+
+## 📂 Project Structure
+
+```text
+url-shortener/
+│
+├── frontend/                 # React frontend
+│
+├── src/
+│   ├── main/
+│   │   └── java/
+│   │       └── com/gowtham/url_shortener/
+│   │           ├── config/
+│   │           ├── controller/
+│   │           ├── dto/
+│   │           ├── entity/
+│   │           ├── exception/
+│   │           ├── repository/
+│   │           └── service/
+│   │
+│   └── test/                 # Backend tests
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── Dockerfile
+├── docker-compose.yml
+├── pom.xml
+└── README.md
 ```
 
 ---
 
-# ⚙️ Architecture
+## 📌 API Endpoints
 
-```
-               Client
-                  │
-                  ▼
-        REST Controllers
-                  │
-                  ▼
-          Service Layer
-                  │
-                  ▼
-        Spring Data JPA
-                  │
-                  ▼
-            PostgreSQL
-```
+### Create Short URL
 
----
-
-# 📌 API Endpoints
-
-## Create Short URL
-
-```
+```http
 POST /api/urls
 ```
 
-Example Request
+Example request:
 
 ```json
 {
-  "originalUrl":"https://www.google.com",
-  "customAlias":"google",
-  "expiresAt":"2026-12-31T23:59:59"
+  "originalUrl": "https://www.google.com",
+  "customAlias": "google",
+  "expiresAt": "2026-12-31T23:59:59"
 }
 ```
 
+Example response:
+
+```json
+{
+  "id": 1,
+  "originalUrl": "https://www.google.com",
+  "shortCode": "google",
+  "shortUrl": "http://localhost:8080/google",
+  "createdAt": "2026-08-08T18:00:00"
+}
+```
+
+Both `customAlias` and `expiresAt` are optional.
+
 ---
 
-## Redirect
+### Redirect Short URL
 
-```
+```http
 GET /{shortCode}
 ```
 
-Returns
+For a valid link:
 
+```text
+302 Found → Original URL
 ```
-302 Found
+
+If the link has expired:
+
+```text
+410 Gone → Friendly "Link Expired" page
 ```
 
 ---
 
-## Analytics
+### Get URL Analytics
 
-```
+```http
 GET /api/urls/{shortCode}
 ```
 
-Returns
+Returns information including:
 
 - Original URL
 - Short URL
-- Click Count
-- Created Time
-- Expiration Time
+- Short code
+- Click count
+- Creation time
+- Expiration time
 
 ---
 
-# 📖 Swagger
+## 📖 API Documentation
 
-After running the application, open
+Swagger UI is available after starting the application:
 
-```
+```text
 http://localhost:8080/swagger-ui/index.html
 ```
 
+Swagger can be used to explore and test the REST endpoints directly.
+
 ---
 
-# 🐳 Running with Docker
+## 🐳 Running with Docker
 
-Clone the repository
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/url-shortener.git
+git clone https://github.com/gowtham-devadiga/url-shortener.git
 ```
-
-Go into the project
 
 ```bash
 cd url-shortener
 ```
 
-Start everything
+### 2. Create the environment file
 
-```bash
-docker compose up --build
-```
-
-Application
-
-```
-http://localhost:8080
-```
-
-Swagger
-
-```
-http://localhost:8080/swagger-ui/index.html
-```
-
----
-
-# ⚙ Environment Variables
-
-Create a `.env` file.
+Create a `.env` file in the project root:
 
 ```env
 POSTGRES_DB=url_shortener_db
 POSTGRES_USER=postgres
-POSTGRES_PASSWORD=postgres
+POSTGRES_PASSWORD=your_password
 ```
 
----
+The `.env` file is excluded from Git.
 
-# 🧪 Running Tests
-
-Run all tests
+### 3. Start the application
 
 ```bash
-mvn test
+docker compose up -d --build
 ```
 
-Tests include
+Docker Compose starts:
 
-- Service Layer
-- Controller Layer
-- Validation
-- Exception Handling
+```text
+React Frontend   → localhost:3000
+Spring Boot API  → localhost:8080
+PostgreSQL       → localhost:5433
+```
 
----
+Open the application:
 
-# 📊 Current Features
+```text
+http://localhost:3000
+```
 
-- ✅ Short URL Generation
-- ✅ Custom Alias
-- ✅ URL Expiration
-- ✅ Redirect
-- ✅ Analytics
-- ✅ PostgreSQL
-- ✅ Docker
-- ✅ Swagger
-- ✅ Unit Tests
-- ✅ Controller Tests
+### 4. Stop the application
+
+```bash
+docker compose down
+```
 
 ---
 
-# 🚀 Future Improvements
+## 🧪 Testing
 
-- JWT Authentication
-- User Accounts
-- QR Code Generation
-- Redis Caching
-- Rate Limiting
-- Custom Domains
-- CI/CD Deployment
-- URL Management Dashboard
+Run the backend test suite with:
+
+```bash
+./mvnw test
+```
+
+On Windows PowerShell:
+
+```powershell
+.\mvnw test
+```
+
+The test suite covers service logic, controllers, redirects, expiration behavior, validation, and exception handling.
 
 ---
 
-# 👨‍💻 Author
+## 🔄 Continuous Integration
+
+The project uses **GitHub Actions** for continuous integration.
+
+Every push or pull request to `main` automatically:
+
+1. Creates a Java 21 environment
+2. Starts PostgreSQL 17
+3. Builds the Spring Boot project
+4. Runs the Maven test suite
+5. Reports whether the build passed or failed
+
+This helps prevent changes that break existing functionality from being merged unnoticed.
+
+---
+
+## 📸 Screenshots
+
+### Home Page
+
+> Screenshot will be added after final deployment.
+
+### URL Analytics
+
+> Screenshot will be added after final deployment.
+
+### Expired Link
+
+> Screenshot will be added after final deployment.
+
+---
+
+## 🚀 Future Improvements
+
+Possible future additions include:
+
+- User authentication
+- User accounts and saved URLs
+- Redis caching
+- Rate limiting
+- QR code generation
+- Custom domains
+- Advanced analytics
+- URL management dashboard
+
+---
+
+## 👨‍💻 Author
 
 **Gowtham N**
 
-Backend Developer | Java | Spring Boot | PostgreSQL | Docker
+Java | Spring Boot | React | PostgreSQL | Docker
 
-GitHub:
-https://github.com/gowtham-devadiga
-
+GitHub: https://github.com/gowtham-devadiga
