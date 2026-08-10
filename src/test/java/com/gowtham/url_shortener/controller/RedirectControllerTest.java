@@ -35,7 +35,10 @@ class RedirectControllerTest {
     void setUp() {
 
         RedirectController redirectController =
-                new RedirectController(shortUrlService);
+                new RedirectController(
+                        shortUrlService,
+                        "http://localhost:3000"
+                );
 
         mockMvc = MockMvcBuilders
                 .standaloneSetup(redirectController)
