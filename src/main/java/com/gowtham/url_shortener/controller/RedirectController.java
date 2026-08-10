@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,6 +27,9 @@ import java.net.URI;
 public class RedirectController {
 
     private final ShortUrlService service;
+
+    @Value("${APP_FRONTEND_URL:http://localhost:3000}")
+    private String frontendUrl;
 
     public RedirectController(ShortUrlService service) {
         this.service = service;
@@ -79,7 +83,6 @@ public class RedirectController {
                         <title>Link Expired</title>
 
                         <style>
-
                             * {
                                 box-sizing: border-box;
                             }
@@ -87,36 +90,27 @@ public class RedirectController {
                             body {
                                 margin: 0;
                                 min-height: 100vh;
-
                                 display: flex;
                                 justify-content: center;
                                 align-items: center;
-
                                 font-family: Arial, sans-serif;
-
                                 background:
                                     linear-gradient(
                                         135deg,
                                         #090b14,
                                         #13172a
                                     );
-
                                 color: #ffffff;
                             }
 
                             .container {
                                 width: 90%;
                                 max-width: 520px;
-
                                 padding: 50px 35px;
-
                                 text-align: center;
-
                                 background: #ffffff;
                                 color: #202233;
-
                                 border-radius: 20px;
-
                                 box-shadow:
                                     0 25px 70px
                                     rgba(0, 0, 0, 0.3);
@@ -125,45 +119,33 @@ public class RedirectController {
                             .icon {
                                 width: 70px;
                                 height: 70px;
-
                                 margin: 0 auto 25px;
-
                                 display: flex;
                                 justify-content: center;
                                 align-items: center;
-
                                 border-radius: 50%;
-
                                 background: #f0eeff;
                                 color: #6557ed;
-
                                 font-size: 32px;
                             }
 
                             h1 {
                                 margin-bottom: 12px;
-
                                 font-size: 32px;
                             }
 
                             p {
                                 margin-bottom: 30px;
-
                                 color: #777b8e;
-
                                 line-height: 1.6;
                             }
 
                             a {
                                 display: inline-block;
-
                                 padding: 13px 24px;
-
                                 border-radius: 10px;
-
                                 background: #6557ed;
                                 color: #ffffff;
-
                                 text-decoration: none;
                                 font-weight: bold;
                             }
@@ -171,12 +153,10 @@ public class RedirectController {
                             a:hover {
                                 background: #584bd8;
                             }
-
                         </style>
                     </head>
 
                     <body>
-
                         <div class="container">
 
                             <div class="icon">
@@ -190,15 +170,14 @@ public class RedirectController {
                                 because its expiration time has passed.
                             </p>
 
-                            <a href="http://localhost:3000">
+                            <a href="%s">
                                 Create a New Short URL
                             </a>
 
                         </div>
-
                     </body>
                     </html>
-                    """;
+                    """.formatted(frontendUrl);
 
             return ResponseEntity
                     .status(HttpStatus.GONE)
