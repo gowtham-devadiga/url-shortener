@@ -1,72 +1,124 @@
 # 🔗 GoShort — Full-Stack URL Shortener
 
-GoShort is a full-stack URL shortening application built with **Spring Boot, React, PostgreSQL, and Docker**.
+GoShort is a full-stack URL shortening application built with **Java, Spring Boot, React, PostgreSQL, and Docker**.
 
-Users can create short URLs through a web interface, define custom aliases and expiration times, redirect using generated short links, and view click analytics.
+It allows users to create short URLs, generate custom aliases, configure link expiration, redirect through short links, and track click analytics through a responsive web interface.
+
+## 🌐 Live Demo
+
+**Application:**  
+https://url-shortener-psi-ochre.vercel.app/
+
+**Backend API:**  
+https://goshort-api.onrender.com/
+
+**Swagger API Documentation:**  
+https://goshort-api.onrender.com/swagger-ui/index.html
+
+> The backend is hosted on Render's free tier and may require a short cold start after a period of inactivity.
 
 ---
 
 ## 🚀 Features
 
-- Shorten long URLs
+- Shorten long URLs through a React web interface
 - Automatic 6-character short-code generation
 - Custom URL aliases
 - Optional link expiration
 - Friendly expired-link page
-- Redirect short URLs to original URLs
-- Click tracking and analytics
-- React-based user interface
+- HTTP redirect to the original URL
+- Click tracking and URL analytics
 - Request validation
 - Global exception handling
 - PostgreSQL persistence
 - Swagger/OpenAPI documentation
-- Dockerized frontend, backend, and database
-- Automated testing with JUnit, Mockito, and MockMvc
-- GitHub Actions CI
+- Docker and Docker Compose support
+- Automated testing with JUnit 5, Mockito, and MockMvc
+- Continuous integration using GitHub Actions
 
 ---
 
 ## 🛠 Tech Stack
 
 | Category | Technology |
-|---|---|
+| --- | --- |
 | Backend | Java 21, Spring Boot 4 |
-| Frontend | React |
-| Database | PostgreSQL 17 |
+| Frontend | React, Vite |
+| Database | PostgreSQL |
 | ORM | Spring Data JPA / Hibernate |
 | API Documentation | Swagger / OpenAPI |
 | Validation | Jakarta Validation |
 | Build Tool | Maven |
 | Testing | JUnit 5, Mockito, MockMvc |
 | Containerization | Docker |
-| Orchestration | Docker Compose |
+| Local Orchestration | Docker Compose |
 | CI | GitHub Actions |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Production Database | Neon PostgreSQL |
 
 ---
 
 ## 🏗 Architecture
 
+### Production
+
 ```text
-                 User
-                   │
-                   ▼
-            React Frontend
-                   │
-                   ▼
-          Spring Boot REST API
-             │           │
-             │           └── Redirect Service
-             ▼
-        Service Layer
-             │
-             ▼
-       Spring Data JPA
-             │
-             ▼
-        PostgreSQL 17
+                     User
+                      │
+                      ▼
+               React Frontend
+                  Vercel
+                      │
+                      │ HTTPS / REST
+                      ▼
+              Spring Boot API
+                   Render
+                 │        │
+                 │        └── Redirect Handling
+                 ▼
+              Service Layer
+                 │
+                 ▼
+            Spring Data JPA
+                 │
+                 ▼
+             PostgreSQL
+                 Neon
 ```
 
-Docker Compose runs the frontend, backend, and PostgreSQL database as separate containers.
+The frontend and backend are deployed independently. The React application communicates with the Spring Boot REST API over HTTPS, while the backend persists URL mappings and analytics in a managed PostgreSQL database.
+
+### Local Development
+
+```text
+                 Browser
+                    │
+                    ▼
+             React Frontend
+                    │
+                    ▼
+            Spring Boot API
+                    │
+                    ▼
+              PostgreSQL
+
+          Docker / Docker Compose
+```
+
+---
+
+## 🔄 How It Works
+
+1. A user submits a long URL through the React frontend.
+2. The frontend sends a request to the Spring Boot REST API.
+3. The backend generates a unique 6-character short code or uses the requested custom alias.
+4. The URL mapping is persisted in PostgreSQL.
+5. Opening the generated short URL sends a request to the backend.
+6. The backend checks whether the link exists and whether it has expired.
+7. Valid links return an HTTP `302 Found` redirect to the original URL.
+8. Successful redirects increment the link's click count.
+9. Analytics can be retrieved using the short code.
 
 ---
 
@@ -75,7 +127,7 @@ Docker Compose runs the frontend, backend, and PostgreSQL database as separate c
 ```text
 url-shortener/
 │
-├── frontend/                 # React frontend
+├── frontend/                 # React / Vite frontend
 │
 ├── src/
 │   ├── main/
@@ -128,12 +180,14 @@ Example response:
   "id": 1,
   "originalUrl": "https://www.google.com",
   "shortCode": "google",
-  "shortUrl": "http://localhost:8080/google",
+  "shortUrl": "https://goshort-api.onrender.com/google",
   "createdAt": "2026-08-08T18:00:00"
 }
 ```
 
-Both `customAlias` and `expiresAt` are optional.
+`customAlias` and `expiresAt` are optional.
+
+If no alias is supplied, GoShort generates a random 6-character short code.
 
 ---
 
@@ -143,17 +197,19 @@ Both `customAlias` and `expiresAt` are optional.
 GET /{shortCode}
 ```
 
-For a valid link:
+For a valid URL:
 
 ```text
 302 Found → Original URL
 ```
 
-If the link has expired:
+If the URL has expired:
 
 ```text
-410 Gone → Friendly "Link Expired" page
+410 Gone → Link Expired page
 ```
+
+A successful redirect also increments the URL's click count.
 
 ---
 
@@ -163,10 +219,10 @@ If the link has expired:
 GET /api/urls/{shortCode}
 ```
 
-Returns information including:
+Returns:
 
 - Original URL
-- Short URL
+- Generated short URL
 - Short code
 - Click count
 - Creation time
@@ -174,31 +230,77 @@ Returns information including:
 
 ---
 
+## ⏳ URL Expiration
+
+Expiration is optional.
+
+If no expiration time is supplied, the URL remains active.
+
+When an expiration time is configured, GoShort validates it before redirecting:
+
+```text
+Request short URL
+       │
+       ▼
+Does URL exist?
+       │
+       ▼
+Has it expired?
+   │          │
+  Yes         No
+   │          │
+   ▼          ▼
+410 Gone    302 Redirect
+```
+
+Expired URLs display a dedicated page instead of redirecting to the original destination.
+
+---
+
+## 📊 Analytics
+
+Each successful redirect increments the URL's click count.
+
+Users can enter a short code in the frontend to retrieve:
+
+```text
+Click Count
+Created Time
+Expiration Time
+Short URL
+Original URL
+```
+
+---
+
 ## 📖 API Documentation
 
-Swagger UI is available after starting the application:
+Swagger/OpenAPI documentation is available for exploring and testing the backend API.
+
+### Production
+
+```text
+https://goshort-api.onrender.com/swagger-ui/index.html
+```
+
+### Local
 
 ```text
 http://localhost:8080/swagger-ui/index.html
 ```
 
-Swagger can be used to explore and test the REST endpoints directly.
-
 ---
 
-## 🐳 Running with Docker
+## 🐳 Running Locally with Docker
 
 ### 1. Clone the repository
 
 ```bash
 git clone https://github.com/gowtham-devadiga/url-shortener.git
-```
-
-```bash
 cd url-shortener
 ```
 
-### 2. Create the environment file
+### 2. Create environment variables
 
 Create a `.env` file in the project root:
 
@@ -216,15 +318,15 @@ The `.env` file is excluded from Git.
 docker compose up -d --build
 ```
 
-Docker Compose starts:
+Docker Compose starts the application services.
 
 ```text
-React Frontend   → localhost:3000
-Spring Boot API  → localhost:8080
+React Frontend   → http://localhost:3000
+Spring Boot API  → http://localhost:8080
 PostgreSQL       → localhost:5433
 ```
 
-Open the application:
+Open:
 
 ```text
 http://localhost:3000
@@ -240,65 +342,88 @@ docker compose down
 
 ## 🧪 Testing
 
-Run the backend test suite with:
+Run the backend test suite:
 
 ```bash
 ./mvnw test
 ```
 
-On Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 .\mvnw test
 ```
 
-The test suite covers service logic, controllers, redirects, expiration behavior, validation, and exception handling.
+The test suite covers areas including:
+
+- Service-layer behavior
+- Controller endpoints
+- Redirect handling
+- URL expiration
+- Request validation
+- Exception handling
 
 ---
 
 ## 🔄 Continuous Integration
 
-The project uses **GitHub Actions** for continuous integration.
+GoShort uses **GitHub Actions** for continuous integration.
 
 Every push or pull request to `main` automatically:
 
-1. Creates a Java 21 environment
-2. Starts PostgreSQL 17
-3. Builds the Spring Boot project
-4. Runs the Maven test suite
-5. Reports whether the build passed or failed
+1. Checks out the repository
+2. Configures Java 21
+3. Restores Maven dependencies
+4. Builds the backend
+5. Runs the automated test suite
+6. Reports whether the workflow passed or failed
 
-This helps prevent changes that break existing functionality from being merged unnoticed.
+This provides automated verification before new changes become part of the main branch.
+
+---
+
+## ☁️ Deployment
+
+GoShort uses separate services for each application layer:
+
+```text
+Frontend        → Vercel
+Backend         → Render
+Database        → Neon PostgreSQL
+Source Control  → GitHub
+CI              → GitHub Actions
+```
+
+Application configuration and database credentials are supplied through environment variables rather than being committed to source control.
 
 ---
 
 ## 📸 Screenshots
 
-### Home Page
+### URL Shortener
 
-> Screenshot will be added after final deployment.
+Add screenshot here.
 
 ### URL Analytics
 
-> Screenshot will be added after final deployment.
+Add screenshot here.
 
 ### Expired Link
 
-> Screenshot will be added after final deployment.
+Add screenshot here.
 
 ---
 
 ## 🚀 Future Improvements
 
-Possible future additions include:
+Potential future improvements include:
 
-- User authentication
-- User accounts and saved URLs
+- User authentication and accounts
 - Redis caching
 - Rate limiting
 - QR code generation
 - Custom domains
-- Advanced analytics
+- Detailed click analytics
 - URL management dashboard
 
 ---
@@ -308,5 +433,3 @@ Possible future additions include:
 **Gowtham N**
 
 Java | Spring Boot | React | PostgreSQL | Docker
-
-GitHub: https://github.com/gowtham-devadiga
