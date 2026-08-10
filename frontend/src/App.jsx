@@ -1,6 +1,9 @@
 import { useState } from "react";
 import "./App.css";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
+
 function App() {
   // URL Shortener
   const [originalUrl, setOriginalUrl] = useState("");
@@ -46,7 +49,7 @@ function App() {
     try {
       setLoading(true);
 
-      const response = await fetch("http://localhost:8080/api/urls", {
+      const response = await fetch(`${API_BASE_URL}/api/urls`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -108,7 +111,7 @@ function App() {
       setAnalyticsLoading(true);
 
       const response = await fetch(
-        `http://localhost:8080/api/urls/${encodeURIComponent(
+        `${API_BASE_URL}/api/urls/${encodeURIComponent(
           analyticsCode.trim()
         )}`
       );
@@ -252,6 +255,7 @@ function App() {
           <div className="section-heading">
             <p className="section-eyebrow">LINK INSIGHTS</p>
             <h2>Check URL Analytics</h2>
+
             <p>
               Enter your short code to view the link's click count and
               details.
