@@ -1,4 +1,5 @@
 # 🔗 GoShort — Full-Stack URL Shortener
+[![Backend CI](https://github.com/gowtham-devadiga/url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/gowtham-devadiga/url-shortener/actions/workflows/ci.yml)
 
 GoShort is a full-stack URL shortening application built with **Java, Spring Boot, React, PostgreSQL, and Docker**.
 
@@ -402,15 +403,15 @@ Application configuration and database credentials are supplied through environm
 
 ### URL Shortener
 
-Add screenshot here.
+![GoShort URL Shortener](docs/screenshots/home.png)
 
 ### URL Analytics
 
-Add screenshot here.
+![GoShort Analytics](docs/screenshots/analytics.png)
 
-### Expired Link
+### Expired Link Handling
 
-Add screenshot here.
+![GoShort Expired Link](docs/screenshots/expired.png)
 
 ---
 
